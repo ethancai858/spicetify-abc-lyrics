@@ -1,9 +1,9 @@
 {
   "name": "ABC Lyrics",
-  "description": "Sing along to Chinese songs in a script you can read, or learn from them: Simplified characters, pinyin over each character, English translation.",
+  "description": "Sing along to Chinese songs in a script you can read, or learn from them: Simplified characters, pinyin over each character, English translation. Works with Lyrics Plus karaoke.",
   "preview": "preview.png",
   "main": "abc-lyrics.js",
   "readme": "README.md",
   "authors": [{ "name": "vitgruib", "url": "https://github.com/vitgruib" }],
-  "tags": ["lyrics", "chinese", "pinyin", "translation"]
+  "tags": ["lyrics", "chinese", "pinyin", "translation", "karaoke", "lyrics-plus"]
 }

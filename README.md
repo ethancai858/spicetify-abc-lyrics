@@ -1,6 +1,6 @@
 # ABC Lyrics
 
-Sing along to Chinese songs on Spotify in the script you can actually read.
+Sing along to Chinese songs on Spotify in the script you can actually read, in Spotify's lyrics or as word-by-word karaoke in [Lyrics Plus](#karaoke-with-lyrics-plus).
 
 ![Spotify lyrics with pinyin under each character](preview.png)
 
@@ -9,7 +9,7 @@ Sing along to Chinese songs on Spotify in the script you can actually read.
 - **Singing along:** Spotify's Chinese lyrics only come in Traditional characters. Read Simplified? Switch to it. Can't read characters at all? Show pinyin only and sing from that.
 - **Chinese learners:** keep the characters and put pinyin above or below each one, then add an English translation to see what you're singing. Every song becomes reading practice.
 
-A [Spicetify](https://spicetify.app) extension for Spotify's built-in lyrics:
+A [Spicetify](https://spicetify.app) extension for Spotify's built-in lyrics and the Lyrics Plus app:
 
 - **Traditional → Simplified** Chinese conversion (via [opencc-js](https://github.com/nk2028/opencc-js))
 - **Pinyin** with tone marks (via [pinyin-pro](https://github.com/zh-lx/pinyin-pro)): below the characters, above them, or pinyin only
@@ -17,7 +17,20 @@ A [Spicetify](https://spicetify.app) extension for Spotify's built-in lyrics:
 
 Click the **拼** button in the top bar to change the options.
 
-It also works inside Spicetify's [Lyrics Plus](https://github.com/spicetify/cli/tree/main/CustomApps/lyrics-plus) app, including its Karaoke mode: the characters keep their word-by-word sweep and each word's pinyin brightens as it is sung.
+## Karaoke with Lyrics Plus
+
+![Lyrics Plus karaoke: the line lights up word by word, with pinyin over each character](karaoke.png)
+
+ABC Lyrics works inside [Lyrics Plus](https://github.com/spicetify/cli/tree/main/CustomApps/lyrics-plus), the lyrics app that ships with Spicetify. In its **Karaoke** tab the line lights up word by word as it is sung, and each word's pinyin brightens with it. Simplified characters, every pinyin mode and English translation all work there too, and in its Synced tab.
+
+Lyrics Plus comes with Spicetify; turn it on with
+
+```sh
+spicetify config custom_apps lyrics-plus
+spicetify apply
+```
+
+then open it from the sidebar and pick **Karaoke**. Karaoke timing comes from Lyrics Plus's lyrics sources, so it is only as fine as the song's source: some songs light up a phrase at a time rather than a word at a time.
 
 ## Install
 

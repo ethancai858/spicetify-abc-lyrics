@@ -17,6 +17,8 @@ A [Spicetify](https://spicetify.app) extension for Spotify's built-in lyrics:
 
 Click the **拼** button in the top bar to change the options.
 
+It also works inside Spicetify's [Lyrics Plus](https://github.com/spicetify/cli/tree/main/CustomApps/lyrics-plus) app, including its Karaoke mode: the characters keep their word-by-word sweep and each word's pinyin brightens as it is sung.
+
 ## Install
 
 On macOS or Linux, run:

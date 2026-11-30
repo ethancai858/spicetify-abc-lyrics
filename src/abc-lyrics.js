@@ -12,6 +12,10 @@
   const HAN = /\p{Script=Han}/u;
   const PINYIN_CLASS = "abc-lyrics-pinyin";
   const ENGLISH_CLASS = "abc-lyrics-english";
+  // Lyrics Plus (Spicetify's lyrics app) keeps readable class names. In its
+  // karaoke mode each word is a <span> that sweeps its own color.
+  const LYRICS_PLUS_LINE = ".lyrics-lyricsContainer-LyricsLine > p:first-child";
+  const LYRICS_PLUS_PERFORMER = ".lyrics-lyricsContainer-Performer";
   const PINYIN_MODES = { off: "Off", below: "Below characters", above: "Above characters", only: "Pinyin only" };
 
   const read = (key, fallback) => {
@@ -32,12 +36,16 @@
     } catch {}
   };
 
+  // A Lyrics Plus karaoke word paints its characters with a gradient clipped
+  // to the text and a transparent fill, which hides the pinyin; giving the
+  // pinyin the word's color makes it brighten as that word is sung.
   const style = document.createElement("style");
   style.textContent = `
     .${PINYIN_CLASS}--above ruby{ruby-position:over}
     .${PINYIN_CLASS}--below ruby{ruby-position:under}
     .${PINYIN_CLASS} rt{font-size:.42em;font-weight:500;opacity:.75;letter-spacing:0}
     .${PINYIN_CLASS} ruby{margin:0 .04em}
+    .lyrics-lyricsContainer-Karaoke-Word rt{-webkit-text-fill-color:currentColor}
     .${ENGLISH_CLASS}{font-size:.55em;opacity:.75;font-weight:500;line-height:1.3;margin:.15em 0;font-style:italic}`;
   document.head.appendChild(style);
 
@@ -71,40 +79,46 @@
 
   // pinyin-pro reads each character in the context of its phrase; if OpenCC
   // changed the length, fall back to reading characters one by one.
-  function rubyLine(text) {
+  function lineReadings(text) {
     const chars = [...text];
     let readings = pinyinPro.pinyin(toSimplified(text), { type: "all" });
     if (readings.length !== chars.length) readings = chars.map((c) => pinyinPro.pinyin(toSimplified(c), { type: "all" })[0]);
+    return chars.map((char, i) => ({ char, pinyin: readings[i]?.isZh ? readings[i].pinyin : null }));
+  }
+
+  function rubySpan(readings) {
     const el = document.createElement("span");
     el.className = `${PINYIN_CLASS} ${PINYIN_CLASS}--${settings.pinyin}`;
-    chars.forEach((char, i) => {
-      if (!readings[i]?.isZh) {
+    for (const { char, pinyin } of readings) {
+      if (!pinyin) {
         el.append(char);
-        return;
+        continue;
       }
       const r = document.createElement("ruby");
       const rt = document.createElement("rt");
-      rt.textContent = readings[i].pinyin;
+      rt.textContent = pinyin;
       r.append(char, rt);
       el.append(r);
-    });
+    }
     return el;
   }
 
   // Each text node remembers its original text, so turning an option off
   // restores it and React's own updates are picked up as new originals.
   const originals = new WeakMap();
+  const rubyOf = new WeakMap();
 
   function processLine(textEl) {
     let original = "";
     const walker = document.createTreeWalker(textEl, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) =>
-        n.parentElement.closest(`.${PINYIN_CLASS},.${ENGLISH_CLASS}`)
+        n.parentElement.closest(`.${PINYIN_CLASS},.${ENGLISH_CLASS},${LYRICS_PLUS_PERFORMER}`)
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT,
     });
-    // Above/below: Spotify's text nodes are emptied and the line is redrawn as
-    // <ruby>, so each syllable sits exactly over or under its character.
+    // Above/below: each text node is emptied and redrawn as <ruby> right after
+    // itself, so each syllable sits over or under its character and stays
+    // inside the same parent (a Lyrics Plus karaoke word keeps its sweep).
     const ruby = settings.pinyin === "below" || settings.pinyin === "above";
     let displayed = "";
     const parts = [];
@@ -126,20 +140,25 @@
       if (node.nodeValue !== shown) node.nodeValue = shown;
     }
 
-    let pinyinEl = textEl.querySelector(`:scope > .${PINYIN_CLASS}`);
-    if (!ruby || !hasHan) {
-      pinyinEl?.remove();
-    } else {
-      const key = `${settings.pinyin}|${displayed}`;
-      if (pinyinEl?.dataset.key !== key) {
-        pinyinEl?.remove();
-        pinyinEl = rubyLine(displayed);
-        pinyinEl.dataset.key = key;
-      }
-      if (pinyinEl.parentNode !== textEl || pinyinEl !== textEl.firstChild) {
-        textEl.insertBefore(pinyinEl, textEl.firstChild);
+    const keep = new Set();
+    if (ruby && hasHan) {
+      const readings = lineReadings(displayed);
+      let at = 0;
+      for (const [node, , text] of parts) {
+        const slice = readings.slice(at, (at += [...text].length));
+        if (!text.trim()) continue;
+        const key = `${settings.pinyin}|${slice.map((r) => r.char + (r.pinyin ?? "")).join()}`;
+        let el = rubyOf.get(node);
+        if (el?.dataset.key !== key) {
+          el = rubySpan(slice);
+          el.dataset.key = key;
+          rubyOf.set(node, el);
+        }
+        if (node.nextSibling !== el) node.after(el);
+        keep.add(el);
       }
     }
+    for (const el of textEl.querySelectorAll(`.${PINYIN_CLASS}`)) if (!keep.has(el)) el.remove();
 
     let englishEl = textEl.querySelector(`:scope > .${ENGLISH_CLASS}`);
     const english = settings.english && hasHan ? translations.get(original.trim()) : undefined;
@@ -173,6 +192,7 @@
     for (const line of document.querySelectorAll('div[dir="auto"]')) {
       if (isLyricLine(line)) processLine(line.firstElementChild);
     }
+    for (const textEl of document.querySelectorAll(LYRICS_PLUS_LINE)) processLine(textEl);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 

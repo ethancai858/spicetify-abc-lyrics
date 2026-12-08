@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs ABC Lyrics into Spicetify (macOS/Linux):
-#   curl -fsSL https://raw.githubusercontent.com/vitgruib/spicetify-abc-lyrics/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/ethancai858/spicetify-abc-lyrics/main/install.sh | sh
 set -e
 
 command -v spicetify >/dev/null || {
@@ -10,7 +10,7 @@ command -v spicetify >/dev/null || {
 
 dir="$(spicetify path userdata)/Extensions"
 mkdir -p "$dir"
-curl -fsSL https://raw.githubusercontent.com/vitgruib/spicetify-abc-lyrics/main/abc-lyrics.js -o "$dir/abc-lyrics.js"
+curl -fsSL https://raw.githubusercontent.com/ethancai858/spicetify-abc-lyrics/main/abc-lyrics.js -o "$dir/abc-lyrics.js"
 
 # `spicetify config extensions X` appends, so only add it once.
 grep -Eq '^extensions *=.*abc-lyrics\.js' "$(spicetify -c)" || spicetify config extensions abc-lyrics.js

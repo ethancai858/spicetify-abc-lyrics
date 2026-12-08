@@ -4,6 +4,6 @@
   "preview": "preview.png",
   "main": "abc-lyrics.js",
   "readme": "README.md",
-  "authors": [{ "name": "vitgruib", "url": "https://github.com/vitgruib" }],
+  "authors": [{ "name": "ethancai858", "url": "https://github.com/ethancai858" }],
   "tags": ["lyrics", "chinese", "pinyin", "translation", "karaoke", "lyrics-plus"]
 }

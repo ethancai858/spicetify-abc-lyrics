@@ -37,7 +37,7 @@ then open it from the sidebar and pick **Karaoke**. Karaoke timing comes from Ly
 On macOS or Linux, run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vitgruib/spicetify-abc-lyrics/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ethancai858/spicetify-abc-lyrics/main/install.sh | sh
 ```
 
 Or search for **ABC Lyrics** in the Spicetify Marketplace, or install it by hand: copy `abc-lyrics.js` into your Spicetify `Extensions` folder, then run
